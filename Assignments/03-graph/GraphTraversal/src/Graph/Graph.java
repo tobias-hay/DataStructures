@@ -3,6 +3,8 @@ package Graph;
 import java.util.LinkedList;
 import java.util.Stack;
 
+import Graph.Node.Point;
+
 public class Graph {
   private final boolean DEBUG = false;
 
@@ -125,14 +127,6 @@ public class Graph {
     return caNode;
   }
 
-  private int calcManhattanDist(Node curr, Node goal) {
-    // int dX = Math.abs(curr.x - goal.x);
-    // int dY = Math.abs(curr.y - goal.y);
-
-    // return dX + dY;
-    return 0;
-  }
-
   private void printDijkstraTable() {
     System.out.println();
 
@@ -155,6 +149,26 @@ public class Graph {
     }
 
     System.out.println();
+  }
+
+  // Algo curtesy of
+  // https://www.geeksforgeeks.org/dsa/haversine-formula-to-find-distance-between-two-points-on-a-sphere/
+  public static double haversineDist(Point stPoint, Point enPoint) {
+    double dLat = Math.toRadians(enPoint.x() - stPoint.x());
+    double dLon = Math.toRadians(enPoint.y() - stPoint.y());
+
+    double stLatRad = Math.toRadians(stPoint.x());
+    double enLatRad = Math.toRadians(enPoint.x());
+
+    double a = Math.pow(Math.sin(dLat / 2), 2) +
+        Math.pow(Math.sin(dLon / 2), 2) *
+            Math.cos(stLatRad) *
+            Math.cos(enLatRad);
+
+    double rad = 6371; // rad of earth in km
+    double c = 2 * Math.asin(Math.sqrt(a));
+
+    return rad * c;
   }
 
   /**
@@ -278,7 +292,7 @@ public class Graph {
     LinkedList<Node> open = new LinkedList<>();
     LinkedList<Node> closed = new LinkedList<>();
     Node curr = start;
-    curr.h = calcManhattanDist(curr, end);
+    curr.h = haversineDist(curr.loc, end.loc);
     curr.f = curr.dist + curr.h;
 
     boolean foundEnd = false;
@@ -302,7 +316,7 @@ public class Graph {
         }
 
         double g = curr.dist + edge.weight;
-        int h = calcManhattanDist(dest, end);
+        double h = haversineDist(dest.loc, end.loc);
         double f = g + h;
         if (DEBUG)
           System.out.println("\t\tg=" + g + "; h=" + h + "; f=" + f);
@@ -324,7 +338,8 @@ public class Graph {
         }
       } // end of for edge
 
-      printAStarTable();
+      if (DEBUG)
+        printAStarTable();
       if (DEBUG)
         System.out.println("open: " + open + "\nclosed: " + closed);
 

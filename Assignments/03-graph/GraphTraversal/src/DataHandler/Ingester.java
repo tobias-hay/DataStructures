@@ -8,7 +8,6 @@ import Graph.Algorithm;
 import Graph.Graph;
 import Graph.Node;
 import Graph.Path;
-import Graph.Node.Point;
 
 public class Ingester {
   public static IngestResult ingest(String filePath) {
@@ -58,35 +57,6 @@ public class Ingester {
     }
   }
 
-  private static void handlePaths(Graph graph, LinkedList<Path> paths, List<String> lines) {
-    String rawPathLineCount = lines.removeFirst();
-    int pathLineCount = Integer.parseInt(rawPathLineCount);
-
-    for (int i = 0; i < pathLineCount; i++) {
-      String rawPathString = lines.removeFirst();
-      String[] pathParts = rawPathString.split(" ");
-
-      if (pathParts.length != 2) {
-        throw new IllegalArgumentException("Invalid path line format: " + rawPathString);
-      }
-
-      int stNodeId;
-      int enNodeId;
-
-      try {
-        stNodeId = Integer.parseInt(pathParts[0]);
-        enNodeId = Integer.parseInt(pathParts[1]);
-      } catch (NumberFormatException e) {
-        throw new IllegalArgumentException("Invalid number format in path line: " + rawPathString, e);
-      }
-
-      Node stNode = graph.getNodeById(stNodeId);
-      Node enNode = graph.getNodeById(enNodeId);
-
-      paths.add(new Path(stNode, enNode, Algorithm.DIJKSTRA));
-    }
-  }
-
   private static void handleEdges(Graph graph, List<String> lines) {
     String rawEdgeLineCount = lines.removeFirst();
     int edgeLineCount = Integer.parseInt(rawEdgeLineCount);
@@ -114,30 +84,40 @@ public class Ingester {
       Node stNode = graph.getNodeById(stNodeId);
       Node enNode = graph.getNodeById(enNodeId);
 
-      graph.addEdge(stNode, enNode, haversineDist(stNode.loc, enNode.loc));
+      graph.addEdge(stNode, enNode, Graph.haversineDist(stNode.loc, enNode.loc));
       if (biDirectional == 2) {
-        graph.addEdge(enNode, stNode, haversineDist(enNode.loc, stNode.loc));
+        graph.addEdge(enNode, stNode, Graph.haversineDist(enNode.loc, stNode.loc));
       }
     }
   }
 
-  // Algo curtesy of
-  // https://www.geeksforgeeks.org/dsa/haversine-formula-to-find-distance-between-two-points-on-a-sphere/
-  private static double haversineDist(Point stPoint, Point enPoint) {
-    double dLat = Math.toRadians(enPoint.x() - stPoint.x());
-    double dLon = Math.toRadians(enPoint.y() - stPoint.y());
+  private static void handlePaths(Graph graph, LinkedList<Path> paths, List<String> lines) {
+    String rawPathLineCount = lines.removeFirst();
+    int pathLineCount = Integer.parseInt(rawPathLineCount);
 
-    double stLatRad = Math.toRadians(stPoint.x());
-    double enLatRad = Math.toRadians(enPoint.x());
+    for (int i = 0; i < pathLineCount; i++) {
+      String rawPathString = lines.removeFirst();
+      String[] pathParts = rawPathString.split(" ");
 
-    double a = Math.pow(Math.sin(dLat / 2), 2) +
-        Math.pow(Math.sin(dLon / 2), 2) *
-            Math.cos(stLatRad) *
-            Math.cos(enLatRad);
+      if (pathParts.length != 2) {
+        throw new IllegalArgumentException("Invalid path line format: " + rawPathString);
+      }
 
-    double rad = 6371; // rad of earth in km
-    double c = 2 * Math.asin(Math.sqrt(a));
+      int stNodeId;
+      int enNodeId;
 
-    return rad * c;
+      try {
+        stNodeId = Integer.parseInt(pathParts[0]);
+        enNodeId = Integer.parseInt(pathParts[1]);
+      } catch (NumberFormatException e) {
+        throw new IllegalArgumentException("Invalid number format in path line: " + rawPathString, e);
+      }
+
+      Node stNode = graph.getNodeById(stNodeId);
+      Node enNode = graph.getNodeById(enNodeId);
+
+      paths.add(new Path(stNode, enNode, Algorithm.DIJKSTRA));
+      paths.add(new Path(stNode, enNode, Algorithm.A_STAR));
+    }
   }
 }

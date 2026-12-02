@@ -16,7 +16,13 @@ public class App {
         for (Path p : paths) {
             if (p.algo == Algorithm.DIJKSTRA) {
                 graph.dijkstra(p.start, p.end);
+            } else if (p.algo == Algorithm.A_STAR) {
+                graph.aStar(p.start, p.end);
+            } else {
+                System.err.println("Unknown algorithm: " + p.algo);
             }
+
+            System.out.println("-------------");
         }
     }
 }

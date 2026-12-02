@@ -23,7 +23,7 @@ public class Node {
 
   // A*
   public Point loc;
-  public int h; // heuristic
+  public double h; // heuristic
   public double f; // dist + h
 
   public Node(int id, String name, double x, double y) {
