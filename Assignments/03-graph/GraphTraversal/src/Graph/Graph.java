@@ -116,10 +116,11 @@ public class Graph {
   }
 
   private int calcManhattanDist(Node curr, Node goal) {
-    int dX = Math.abs(curr.x - goal.x);
-    int dY = Math.abs(curr.y - goal.y);
+    // int dX = Math.abs(curr.x - goal.x);
+    // int dY = Math.abs(curr.y - goal.y);
 
-    return dX + dY;
+    // return dX + dY;
+    return 0;
   }
 
   private void printDijkstraTable() {

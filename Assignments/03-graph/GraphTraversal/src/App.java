@@ -1,5 +1,10 @@
+import DataHandler.IngestResult;
+import DataHandler.Ingester;
+
 public class App {
     public static void main(String[] args) throws Exception {
-        System.out.println("Hello, World!");
+        IngestResult res = Ingester.ingest("data/map.dat");
+
+        res.graph().printGraph();
     }
 }

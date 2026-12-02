@@ -4,6 +4,7 @@ import java.util.LinkedList;
 
 public class Node {
   public String name;
+  public int id;
   public LinkedList<Edge> edges; // Outgoing edges
 
   // PRIMS
@@ -14,12 +15,13 @@ public class Node {
   public Node prev;
 
   // A*
-  public int x;
-  public int y;
+  public float x;
+  public float y;
   public int h; // heuristic
   public int f; // dist + h
 
-  public Node(String name) {
+  public Node(int id, String name, float x, float y) {
+    this.id = id;
     this.name = name;
     this.edges = new LinkedList<>();
 
@@ -31,8 +33,8 @@ public class Node {
     this.prev = null;
 
     // A*
-    this.x = 0;
-    this.y = 0;
+    this.x = x;
+    this.y = y;
     this.h = 0;
     this.f = 0;
   }
