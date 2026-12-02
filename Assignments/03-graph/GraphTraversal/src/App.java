@@ -10,9 +10,11 @@ public class App {
     public static void main(String[] args) throws Exception {
         IngestResult res = Ingester.ingest("data/map.dat");
 
+        // get the data from the ingester
         Graph graph = res.graph();
         LinkedList<Path> paths = res.paths();
 
+        // loop over the paths and execute the algos on them
         for (Path p : paths) {
             if (p.algo == Algorithm.DIJKSTRA) {
                 graph.dijkstra(p.start, p.end);
