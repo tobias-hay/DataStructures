@@ -7,6 +7,7 @@ import java.util.List;
 import Graph.Graph;
 import Graph.Node;
 import Graph.Path;
+import Graph.Node.Point;
 
 public class Ingester {
   public static IngestResult ingest(String filePath) {
@@ -17,6 +18,7 @@ public class Ingester {
       List<String> lines = Files.readAllLines(java.nio.file.Path.of("src/" + filePath));
 
       handleNodes(graph, lines);
+      handleEdges(graph, lines);
     } catch (Exception e) {
       System.err.println("Error reading file: " + e.getMessage());
       e.printStackTrace();
@@ -38,19 +40,73 @@ public class Ingester {
       }
 
       int id;
-      float x;
-      float y;
+      double x;
+      double y;
       String description = nodeParts[4];
 
       try {
         id = Integer.parseInt(nodeParts[0]);
-        x = Float.parseFloat(nodeParts[1]);
-        y = Float.parseFloat(nodeParts[2]);
+        x = Double.parseDouble(nodeParts[1]);
+        y = Double.parseDouble(nodeParts[2]);
       } catch (NumberFormatException e) {
         throw new IllegalArgumentException("Invalid number format in node line: " + rawNodeString, e);
       }
 
       graph.addNode(new Node(id, description, x, y));
     }
+  }
+
+  private static void handleEdges(Graph graph, List<String> lines) {
+    String rawEdgeLineCount = lines.removeFirst();
+    int edgeLineCount = Integer.parseInt(rawEdgeLineCount);
+
+    for (int i = 0; i < edgeLineCount; i++) {
+      String rawEdgeString = lines.removeFirst();
+      String[] edgeParts = rawEdgeString.split(" ");
+
+      if (edgeParts.length != 3) {
+        throw new IllegalArgumentException("Invalid edge line format: " + rawEdgeString);
+      }
+
+      int stNodeId;
+      int enNodeId;
+      int biDirectional;
+
+      try {
+        stNodeId = Integer.parseInt(edgeParts[0]);
+        enNodeId = Integer.parseInt(edgeParts[1]);
+        biDirectional = Integer.parseInt(edgeParts[2]);
+      } catch (NumberFormatException e) {
+        throw new IllegalArgumentException("Invalid number format in edge line: " + rawEdgeString, e);
+      }
+
+      Node stNode = graph.getNodeById(stNodeId);
+      Node enNode = graph.getNodeById(enNodeId);
+
+      graph.addEdge(stNode, enNode, haversineDist(stNode.loc, enNode.loc));
+      if (biDirectional == 2) {
+        graph.addEdge(enNode, stNode, haversineDist(enNode.loc, stNode.loc));
+      }
+    }
+  }
+
+  // Algo curtesy of
+  // https://www.geeksforgeeks.org/dsa/haversine-formula-to-find-distance-between-two-points-on-a-sphere/
+  private static double haversineDist(Point stPoint, Point enPoint) {
+    double dLat = Math.toRadians(enPoint.x() - stPoint.x());
+    double dLon = Math.toRadians(enPoint.y() - stPoint.y());
+
+    double stLatRad = Math.toRadians(stPoint.x());
+    double enLatRad = Math.toRadians(enPoint.x());
+
+    double a = Math.pow(Math.sin(dLat / 2), 2) +
+        Math.pow(Math.sin(dLon / 2), 2) *
+            Math.cos(stLatRad) *
+            Math.cos(enLatRad);
+
+    double rad = 6371; // rad of earth in km
+    double c = 2 * Math.asin(Math.sqrt(a));
+
+    return rad * c;
   }
 }

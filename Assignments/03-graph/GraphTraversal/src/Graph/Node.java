@@ -3,6 +3,13 @@ package Graph;
 import java.util.LinkedList;
 
 public class Node {
+  public record Point(double x, double y) {
+    @Override
+    public String toString() {
+      return "(" + x + ", " + y + ")";
+    }
+  };
+
   public String name;
   public int id;
   public LinkedList<Edge> edges; // Outgoing edges
@@ -11,16 +18,15 @@ public class Node {
   public boolean visited;
 
   // DIJKSTRA
-  public int dist;
+  public double dist;
   public Node prev;
 
   // A*
-  public float x;
-  public float y;
+  public Point loc;
   public int h; // heuristic
-  public int f; // dist + h
+  public double f; // dist + h
 
-  public Node(int id, String name, float x, float y) {
+  public Node(int id, String name, double x, double y) {
     this.id = id;
     this.name = name;
     this.edges = new LinkedList<>();
@@ -33,8 +39,7 @@ public class Node {
     this.prev = null;
 
     // A*
-    this.x = x;
-    this.y = y;
+    this.loc = new Point(x, y);
     this.h = 0;
     this.f = 0;
   }

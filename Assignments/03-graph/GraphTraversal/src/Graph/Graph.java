@@ -17,8 +17,18 @@ public class Graph {
     return nodes.add(node);
   }
 
-  public boolean addEdge(Node start, Node end, int weight) {
+  public boolean addEdge(Node start, Node end, double weight) {
     return start.edges.add(new Edge(start, end, weight));
+  }
+
+  public Node getNodeById(int id) {
+    for (Node node : nodes) {
+      if (node.id == id) {
+        return node;
+      }
+    }
+
+    return null;
   }
 
   /**
@@ -63,7 +73,7 @@ public class Graph {
   }
 
   private Edge findSmallestEdge() {
-    int min = Integer.MAX_VALUE;
+    double min = Integer.MAX_VALUE;
     Edge candidate = null;
 
     for (Node node : nodes) {
@@ -86,7 +96,7 @@ public class Graph {
    * @return Node or null
    */
   private Node findSmallestNode() {
-    int min = Integer.MAX_VALUE;
+    double min = Integer.MAX_VALUE;
     Node cNode = null;
 
     for (Node node : nodes) {
@@ -103,7 +113,7 @@ public class Graph {
 
   private Node findSmallestFNode(LinkedList<Node> list) {
     Node caNode = null;
-    int min = Integer.MAX_VALUE;
+    double min = Integer.MAX_VALUE;
 
     for (Node n : list) {
       if (n.f < min) {
@@ -219,7 +229,7 @@ public class Graph {
           System.out.println("\tEdge: " + edge + ", visited: " + edge.end.visited);
 
         if (!edge.end.visited) {
-          int newDist = curr.dist + edge.weight;
+          double newDist = curr.dist + edge.weight;
           if (DEBUG)
             System.out.println("\t\tNew Dist: " + newDist + " (" + curr.dist + " + " + edge.weight + ")");
 
@@ -291,9 +301,9 @@ public class Graph {
           open.add(dest);
         }
 
-        int g = curr.dist + edge.weight;
+        double g = curr.dist + edge.weight;
         int h = calcManhattanDist(dest, end);
-        int f = g + h;
+        double f = g + h;
         if (DEBUG)
           System.out.println("\t\tg=" + g + "; h=" + h + "; f=" + f);
         if (DEBUG)
