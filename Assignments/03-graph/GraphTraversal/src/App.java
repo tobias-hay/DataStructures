@@ -1,14 +1,22 @@
+import java.util.LinkedList;
+
 import DataHandler.IngestResult;
 import DataHandler.Ingester;
+import Graph.Algorithm;
+import Graph.Graph;
 import Graph.Path;
 
 public class App {
     public static void main(String[] args) throws Exception {
         IngestResult res = Ingester.ingest("data/map.dat");
 
-        res.graph().printGraph();
-        for (Path p : res.paths()) {
-            System.out.println(p);
+        Graph graph = res.graph();
+        LinkedList<Path> paths = res.paths();
+
+        for (Path p : paths) {
+            if (p.algo == Algorithm.DIJKSTRA) {
+                graph.dijkstra(p.start, p.end);
+            }
         }
     }
 }

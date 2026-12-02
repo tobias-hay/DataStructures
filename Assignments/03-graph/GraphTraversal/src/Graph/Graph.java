@@ -4,7 +4,7 @@ import java.util.LinkedList;
 import java.util.Stack;
 
 public class Graph {
-  private final boolean DEBUG = true;
+  private final boolean DEBUG = false;
 
   // All the nodes
   private LinkedList<Node> nodes;
