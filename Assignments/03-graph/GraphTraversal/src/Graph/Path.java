@@ -10,4 +10,9 @@ public class Path {
     this.end = end;
     this.algo = algo;
   }
+
+  @Override
+  public String toString() {
+    return "Path from " + start + " to " + end + " using " + algo;
+  }
 }

@@ -4,6 +4,7 @@ import java.nio.file.Files;
 import java.util.LinkedList;
 import java.util.List;
 
+import Graph.Algorithm;
 import Graph.Graph;
 import Graph.Node;
 import Graph.Path;
@@ -19,6 +20,7 @@ public class Ingester {
 
       handleNodes(graph, lines);
       handleEdges(graph, lines);
+      handlePaths(graph, paths, lines);
     } catch (Exception e) {
       System.err.println("Error reading file: " + e.getMessage());
       e.printStackTrace();
@@ -53,6 +55,35 @@ public class Ingester {
       }
 
       graph.addNode(new Node(id, description, x, y));
+    }
+  }
+
+  private static void handlePaths(Graph graph, LinkedList<Path> paths, List<String> lines) {
+    String rawPathLineCount = lines.removeFirst();
+    int pathLineCount = Integer.parseInt(rawPathLineCount);
+
+    for (int i = 0; i < pathLineCount; i++) {
+      String rawPathString = lines.removeFirst();
+      String[] pathParts = rawPathString.split(" ");
+
+      if (pathParts.length != 2) {
+        throw new IllegalArgumentException("Invalid path line format: " + rawPathString);
+      }
+
+      int stNodeId;
+      int enNodeId;
+
+      try {
+        stNodeId = Integer.parseInt(pathParts[0]);
+        enNodeId = Integer.parseInt(pathParts[1]);
+      } catch (NumberFormatException e) {
+        throw new IllegalArgumentException("Invalid number format in path line: " + rawPathString, e);
+      }
+
+      Node stNode = graph.getNodeById(stNodeId);
+      Node enNode = graph.getNodeById(enNodeId);
+
+      paths.add(new Path(stNode, enNode, Algorithm.DIJKSTRA));
     }
   }
 
